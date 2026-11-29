@@ -152,10 +152,10 @@ const heroPoster = await getHeroPoster();
     backdrop-filter:blur(12px);
     -webkit-backdrop-filter:blur(12px);
     color:rgba(236,236,234,.8);
-    font-family:var(--font-mono);
-    font-size:clamp(.76rem, .92vw, .96rem);
-    font-weight:500;
-    letter-spacing:.14em;
+    font-family:var(--font-label);
+    font-size:clamp(.92rem, 1.08vw, 1.12rem);
+    font-weight:600;
+    letter-spacing:.05em;
     line-height:1;
     text-transform:uppercase;
     box-shadow:inset 0 1px rgba(255,255,255,.06), 0 10px 30px rgba(0,0,0,.25);
@@ -182,10 +182,10 @@ const heroPoster = await getHeroPoster();
   .hero-kicker{
     margin-bottom:clamp(18px, 2.8vh, 30px);
     color:var(--blue);
-    font-family:var(--font-mono);
-    font-size:clamp(.72rem, .88vw, .92rem);
-    font-weight:500;
-    letter-spacing:.15em;
+    font-family:var(--font-label);
+    font-size:clamp(.9rem, 1.06vw, 1.12rem);
+    font-weight:600;
+    letter-spacing:.05em;
     line-height:1.5;
     text-transform:uppercase;
     margin-left: 10px;
@@ -211,10 +211,10 @@ const heroPoster = await getHeroPoster();
   .hero-subtitle{
     margin-top:clamp(22px, 3.2vh, 34px);
     color:rgba(236,236,234,.76);
-    font-family:var(--font-mono);
-    font-size:clamp(.76rem, .9vw, .96rem);
-    font-weight:500;
-    letter-spacing:.075em;
+    font-family:var(--font-label);
+    font-size:clamp(.92rem, 1.08vw, 1.12rem);
+    font-weight:600;
+    letter-spacing:.04em;
     line-height:1.65;
     text-transform:uppercase;
     margin-left: 5px;
@@ -234,10 +234,10 @@ const heroPoster = await getHeroPoster();
     gap:14px;
     white-space:nowrap;
     border-radius:999px;
-    font-family:var(--font-mono);
-    font-size:.72rem;
-    font-weight:500;
-    letter-spacing:.085em;
+    font-family:var(--font-label);
+    font-size:.92rem;
+    font-weight:600;
+    letter-spacing:.045em;
     text-transform:uppercase;
     transition:transform .2s ease, background-color .2s ease, color .2s ease;
   }
@@ -251,8 +251,8 @@ const heroPoster = await getHeroPoster();
     background:rgba(10,13,15,.5);
     backdrop-filter:blur(14px);
     -webkit-backdrop-filter:blur(14px);
-    font-size:.66rem;
-    letter-spacing:.075em;
+    font-size:.92rem;
+    letter-spacing:.04em;
     box-shadow:inset 0 1px rgba(255,255,255,.08), 0 14px 36px rgba(0,0,0,.28);
     margin-left: -5px;
   }
@@ -274,23 +274,23 @@ const heroPoster = await getHeroPoster();
     margin-top:0;
     border-collapse:collapse;
     color:var(--ink);
-    font-family:var(--font-mono);
+    font-family:var(--font-label);
   }
   .hours caption{
     padding-bottom:10px;
     color:var(--blue);
-    font-size:.69rem;
-    font-weight:500;
-    letter-spacing:.16em;
+    font-size:.86rem;
+    font-weight:600;
+    letter-spacing:.05em;
     text-align:left;
     text-transform:uppercase;
   }
   .hours tr + tr{border-top:1px solid rgba(236,236,234,.1)}
   .hours th,.hours td{
     padding:7px 0;
-    font-size:clamp(.68rem, .76vw, .78rem);
-    font-weight:500;
-    letter-spacing:.055em;
+    font-size:clamp(.86rem, .95vw, .98rem);
+    font-weight:600;
+    letter-spacing:.03em;
     text-transform:uppercase;
   }
   .hours th{padding-right:32px;color:rgba(236,236,234,.72);text-align:left}
@@ -362,8 +362,8 @@ const heroPoster = await getHeroPoster();
       left:0;
       width:100%;
       margin:0;
-      font-size:clamp(.54rem, 2.5vw, .63rem);
-      letter-spacing:.08em;
+      font-size:clamp(.7rem, 3.1vw, .8rem);
+      letter-spacing:.04em;
       text-align:left;
       white-space:nowrap;
     }
@@ -383,7 +383,7 @@ const heroPoster = await getHeroPoster();
   @media (max-width: 480px){
     .hero-actions{align-items:flex-start;flex-direction:column;gap:10px}
     .hero-action-primary{min-width:0}
-    .hero-subtitle{font-size:.6rem}
+    .hero-subtitle{font-size:.76rem}
     .hours th{padding-right:22px}
   }
 

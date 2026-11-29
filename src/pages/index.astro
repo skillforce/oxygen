@@ -1,4 +1,5 @@
 ---
+import { getImage } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getHeroPoster } from '../data/heroMedia';
 import GallerySection from '../components/GallerySection.astro';
@@ -9,41 +10,98 @@ import ProgramsSection from '../components/ProgramsSection.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import Ticker from '../components/Ticker.astro';
-import { hours, site } from '../data/home';
+import { galleryImages, hours, plans, priceGroups, programs, site } from '../data/home';
 
-const title = 'Фитнес клуб OXYGEN FITNESS | Могилев';
+const title = 'Тренажёрный зал и фитнес-клуб в Могилёве — OXYGEN FITNESS';
 const description = 'Тренажёрный зал и фитнес-клуб в Могилёве на ул. Чигринова 2А. Абонементы от 75 руб./мес, персональные и сплит-тренировки, кардиозона. Пн–Пт 8–22, Сб–Вс 9–18.';
 
 const siteOrigin = Astro.site ?? new URL(Astro.url.origin);
+const abs = (path: string) => new URL(path, siteOrigin).toString();
+const gymId = abs('/#gym');
+
+// JPEG renditions: search engines read JSON-LD images outside a <picture>, so
+// they get the most widely supported format rather than the AVIF the page uses.
+const schemaPhotos = await Promise.all(
+  [programs[0].image, programs[1].image, galleryImages[0].src, galleryImages[11].src].map((src) =>
+    getImage({ src, width: 1280, format: 'jpg' }),
+  ),
+);
+
+const toOffer = (name: string, price: string, description?: string) => ({
+  '@type': 'Offer',
+  name,
+  ...(description ? { description } : {}),
+  // "25 / 30" lists two tiers; the lower bound is the honest "from" price.
+  price: price.split('/')[0].trim(),
+  priceCurrency: 'BYN',
+});
+
 const structuredData = {
   '@context': 'https://schema.org',
-  '@type': 'ExerciseGym',
-  '@id': new URL('/#gym', siteOrigin).toString(),
-  name: 'Oxygen Fitness',
-  url: new URL('/', siteOrigin).toString(),
-  image: new URL('/og-image.jpg', siteOrigin).toString(),
-  logo: new URL('/android-chrome-512x512.png', siteOrigin).toString(),
-  description,
-  telephone: site.phoneHref.replace('tel:', ''),
-  email: site.email,
-  priceRange: '10–900 BYN',
-  currenciesAccepted: 'BYN',
-  paymentAccepted: 'Cash, Credit Card',
-  address: {
-    '@type': 'PostalAddress',
-    streetAddress: site.addressStreet,
-    addressLocality: 'Могилёв',
-    addressRegion: 'Могилёвская область',
-    postalCode: '212002',
-    addressCountry: 'BY',
-  },
-  openingHoursSpecification: hours.map((item) => ({
-    '@type': 'OpeningHoursSpecification',
-    dayOfWeek: item.days,
-    opens: item.from,
-    closes: item.to,
-  })),
-  sameAs: [site.instagramHref],
+  '@graph': [
+    {
+      '@type': 'ExerciseGym',
+      '@id': gymId,
+      name: 'Oxygen Fitness',
+      alternateName: ['OXYGEN FITNESS', 'Оксиджен Фитнес'],
+      url: abs('/'),
+      image: [abs('/og-image.jpg'), ...schemaPhotos.map((photo) => abs(photo.src))],
+      logo: abs('/android-chrome-512x512.png'),
+      description,
+      telephone: site.phoneHref.replace('tel:', ''),
+      email: site.email,
+      priceRange: '10–900 BYN',
+      currenciesAccepted: 'BYN',
+      paymentAccepted: 'Cash, Credit Card',
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: site.addressStreet,
+        addressLocality: 'Могилёв',
+        addressRegion: 'Могилёвская область',
+        postalCode: '212002',
+        addressCountry: 'BY',
+      },
+      geo: { '@type': 'GeoCoordinates', latitude: site.geo.latitude, longitude: site.geo.longitude },
+      hasMap: site.mapHref,
+      openingHoursSpecification: hours.map((item) => ({
+        '@type': 'OpeningHoursSpecification',
+        dayOfWeek: item.days,
+        opens: item.from,
+        closes: item.to,
+      })),
+      amenityFeature: site.amenities.map((name) => ({
+        '@type': 'LocationFeatureSpecification',
+        name,
+        value: true,
+      })),
+      hasOfferCatalog: {
+        '@type': 'OfferCatalog',
+        name: 'Абонементы и услуги',
+        itemListElement: [
+          ...plans.map((plan) => toOffer(`Абонемент «${plan.name}»`, plan.price, plan.items.join('. '))),
+          ...priceGroups.flatMap((group) =>
+            group.rows.map((row) =>
+              toOffer([row.name, row.detail].filter(Boolean).join(', '), row.value, group.title),
+            ),
+          ),
+        ],
+      },
+      parentOrganization: {
+        '@type': 'Organization',
+        legalName: site.legalName,
+        taxID: site.unp,
+      },
+      sameAs: [site.instagramHref],
+    },
+    {
+      '@type': 'WebSite',
+      '@id': abs('/#website'),
+      url: abs('/'),
+      name: 'Oxygen Fitness',
+      inLanguage: 'ru',
+      publisher: { '@id': gymId },
+    },
+  ],
 };
 
 const heroPoster = await getHeroPoster();

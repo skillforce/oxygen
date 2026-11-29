@@ -43,7 +43,7 @@ const { hideTourLink = false, backHref } = Astro.props;
       )
     }
 
-    <a href="#join" class="nav-cta">
+    <a href="/#join" class="nav-cta">
       <span class="dot" aria-hidden="true"></span>
       <span class="label-long">Записаться</span>
     </a>
@@ -70,8 +70,8 @@ const { hideTourLink = false, backHref } = Astro.props;
 
   .nav-links{display:flex;gap:32px;align-items:center}
   .nav-links a{
-    font-family:var(--font-mono);font-size:.78rem;
-    text-transform:uppercase;letter-spacing:.14em;color:var(--ink-dim);
+    font-family:var(--font-label);font-size:.98rem;font-weight:600;
+    text-transform:uppercase;letter-spacing:.045em;color:var(--ink-dim);
     position:relative;padding:6px 0;
   }
   .nav-links a:hover,.nav-links a:focus-visible{color:var(--ink)}
@@ -90,8 +90,8 @@ const { hideTourLink = false, backHref } = Astro.props;
     display:inline-flex;align-items:center;gap:8px;
     white-space:nowrap;flex-shrink:0;
     padding:10px 16px;border:1px solid var(--rule);border-radius:999px;
-    font-family:var(--font-mono);font-size:.74rem;
-    text-transform:uppercase;letter-spacing:.14em;
+    font-family:var(--font-label);font-size:.92rem;font-weight:600;
+    text-transform:uppercase;letter-spacing:.045em;
     color:var(--ink-dim);
     transition:color .15s ease,border-color .15s ease;
   }
@@ -108,8 +108,8 @@ const { hideTourLink = false, backHref } = Astro.props;
     display:inline-flex;align-items:center;gap:8px;
     white-space:nowrap;flex-shrink:0;
     padding:10px 16px;border:1px solid rgba(236,236,234,.48);border-radius:999px;
-    font-family:var(--font-mono);font-size:.74rem;font-weight:700;
-    text-transform:uppercase;letter-spacing:.12em;
+    font-family:var(--font-label);font-size:.92rem;font-weight:600;
+    text-transform:uppercase;letter-spacing:.045em;
     color:#020c12;text-shadow:0 1px 0 rgba(255,255,255,.4);
     background:
       linear-gradient(115deg, var(--blue-deep) 0%, var(--blue) 28%, #b9e4fa 48%, var(--blue) 68%, var(--blue-deep) 100%);
@@ -118,9 +118,24 @@ const { hideTourLink = false, backHref } = Astro.props;
       inset 0 1px 0 rgba(255,255,255,.65),
       0 0 0 1px rgba(79,165,216,.12),
       0 5px 20px rgba(47,134,191,.32);
-    animation:tour-gradient 4.8s ease-in-out infinite;
+    /* The hop runs on `translate`/`scale`, not `transform`, so it stacks with
+       the hover lift instead of fighting it. */
+    animation:
+      tour-gradient 4.8s ease-in-out infinite,
+      tour-hop 3.2s cubic-bezier(.3,0,.3,1) 1s infinite;
     transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;
   }
+  /* Two hops with a squash on each landing, then a rest long enough that it
+     reads as a nudge rather than a fidget. */
+  @keyframes tour-hop{
+    0%,46%,100%{translate:0 0;scale:1 1}
+    8%{translate:0 0;scale:1.06 .92}
+    17%{translate:0 -7px;scale:.97 1.04}
+    26%{translate:0 0;scale:1.05 .94}
+    32%{translate:0 -3px;scale:.99 1.01}
+    38%{translate:0 0;scale:1.02 .98}
+  }
+  .nav-tour:hover,.nav-tour:focus-visible{animation-play-state:running,paused}
   .nav-tour::before{
     content:"";position:absolute;z-index:-1;inset:-2px;
     background:linear-gradient(105deg, transparent 28%, rgba(255,255,255,.7) 47%, transparent 66%);
@@ -152,8 +167,8 @@ const { hideTourLink = false, backHref } = Astro.props;
     white-space:nowrap;
     flex-shrink:0;
     padding:10px 18px;border:1px solid rgba(236,236,234,.28);border-radius:999px;
-    font-family:var(--font-mono);font-size:.74rem;
-    text-transform:uppercase;letter-spacing:.14em;
+    font-family:var(--font-label);font-size:.92rem;font-weight:600;
+    text-transform:uppercase;letter-spacing:.045em;
     background:linear-gradient(155deg, rgba(255,255,255,.08), rgba(255,255,255,.015));
     backdrop-filter:blur(14px) saturate(160%);
     -webkit-backdrop-filter:blur(14px) saturate(160%);
@@ -170,7 +185,7 @@ const { hideTourLink = false, backHref } = Astro.props;
   }
 
   @media (prefers-reduced-motion: reduce){
-    .nav-tour,.nav-tour::before{animation:none}
+    .nav-tour,.nav-tour::before{animation:none;translate:none;scale:none}
     .nav-tour{background-position:50% 50%}
   }
 
@@ -186,16 +201,16 @@ const { hideTourLink = false, backHref } = Astro.props;
     .nav-cta,.nav-tour,.nav-back{
       gap:8px;
       padding:9px 14px;
-      font-size:clamp(.62rem, 2.35vw, .74rem);
-      letter-spacing:.11em;
+      font-size:clamp(.78rem, 2.9vw, .92rem);
+      letter-spacing:.04em;
     }
   }
 
   /* Two pills plus the wordmark stop fitting well before 380px, so the tour
      link keeps only its globe and the degree sign. */
   @media (max-width: 560px){
-    .nav-back{padding:9px 12px;letter-spacing:.06em}
-    .nav-tour{padding:9px 11px;letter-spacing:.06em}
+    .nav-back{padding:9px 12px;letter-spacing:.03em}
+    .nav-tour{padding:9px 11px;letter-spacing:.03em}
     .nav-tour .label-long{display:none}
     .nav-tour .label-short{display:inline}
   }
@@ -206,14 +221,14 @@ const { hideTourLink = false, backHref } = Astro.props;
       padding:14px var(--pad);
     }
     .nav-actions{gap:6px}
-    .nav-cta{padding:8px 12px;font-size:.62rem;letter-spacing:.08em}
+    .nav-cta{padding:8px 12px;font-size:.78rem;letter-spacing:.03em}
     .nav-cta .label-long{display:none}
-    .nav-tour{padding:8px 10px;gap:5px;font-size:.62rem}
-    .nav-back{padding:8px 10px;gap:5px;font-size:.62rem}
+    .nav-tour{padding:8px 10px;gap:5px;font-size:.78rem}
+    .nav-back{padding:8px 10px;gap:5px;font-size:.78rem}
     .nav-back .label-long{display:none}
   }
 
   @media (max-width: 340px){
-    .nav-tour{padding:8px 9px;letter-spacing:.04em}
+    .nav-tour{padding:8px 9px;letter-spacing:.02em}
   }
 </style>

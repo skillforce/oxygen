@@ -153,6 +153,59 @@ const tourData = { format, assetRevision: tourAssetRevision, startNodeId, nodes,
     /** The bearing plus whatever the editor nudged this one arrow by. */
     const arrowYaw = (from: Node, to: Node) => bearing(from, to) + (from.arrows[to.id] ?? 0);
 
+    /** How far from a point's centre a finger may land and still pick it. */
+    const TOUCH_HIT_RADIUS = 22;
+    /** Map zoom at which the whole plan fits the phone-sized widget. */
+    const NARROW_MAP_ZOOM = 17;
+    /** Finger travel beyond which a touch is a pan of the plan, not a tap. */
+    const TAP_SLOP = 10;
+
+    /**
+     * The map plugin only counts a tap that lands inside the drawn dot — a
+     * 13px square — so on a phone most taps on a point miss and nothing
+     * happens. On touch screens, pick the nearest point within a finger's
+     * reach instead; nearest rather than first also settles taps between two
+     * close points the way people expect.
+     *
+     * This replaces a method on the plugin's internal component
+     * (`__findHotspot`, map-plugin 5.15). If a release renames it, the guard
+     * leaves the plugin's own hit test in place rather than breaking the map.
+     */
+    const widenMapTapTargets = (mapPlugin: unknown) => {
+      if (!window.matchMedia('(pointer: coarse)').matches) return;
+      const component = (mapPlugin as { component?: Record<string, any> } | null)?.component;
+      if (typeof component?.__findHotspot !== 'function' || !component.state) return;
+      const canvas: HTMLElement | undefined = component.canvas;
+      if (!canvas) return;
+
+      // A wider target also widens the chance that dragging the plan around
+      // ends near a point; a gesture that travelled is a pan, not a pick.
+      let start: { x: number; y: number } | null = null;
+      canvas.addEventListener(
+        'touchstart',
+        (event) => {
+          const touch = event.touches[0];
+          start = event.touches.length === 1 && touch ? { x: touch.clientX, y: touch.clientY } : null;
+        },
+        { capture: true, passive: true },
+      );
+
+      component.__findHotspot = (clientX: number, clientY: number) => {
+        if (!start || (start.x - clientX) ** 2 + (start.y - clientY) ** 2 > TAP_SLOP ** 2) return null;
+        const positions: Record<string, { x: number; y: number }> = component.state.hotspotPos ?? {};
+        let nearest: string | null = null;
+        let nearestDistance = TOUCH_HIT_RADIUS ** 2;
+        for (const [id, { x, y }] of Object.entries(positions)) {
+          const distance = (x - clientX) ** 2 + (y - clientY) ** 2;
+          if (distance < nearestDistance) {
+            nearest = id;
+            nearestDistance = distance;
+          }
+        }
+        return nearest;
+      };
+    };
+
     const boot = async () => {
       if (booted) return;
       booted = true;
@@ -201,7 +254,7 @@ const tourData = { format, assetRevision: tourAssetRevision, startNodeId, nodes,
         startButton.hidden = true;
         const narrow = window.innerWidth < 620;
 
-        new Viewer({
+        const viewer = new Viewer({
           container: container as HTMLElement,
           adapter: EquirectangularTilesAdapter.withConfig({ showErrorTile: false, baseBlur: true }),
           navbar: ['zoom', 'move', 'caption', 'fullscreen'],
@@ -223,26 +276,30 @@ const tourData = { format, assetRevision: tourAssetRevision, startNodeId, nodes,
             // The plan image itself is configured on the virtual tour plugin
             // below; MapPlugin only decides how the widget looks.
             MapPlugin.withConfig({
-              // 260px of map on a 325px screen leaves no panorama; shrink it,
-              // and start it collapsed so the arrows are not covered — the
-              // compass button in the corner brings it back.
-              size: narrow ? '140px' : tour.plan.widgetSize,
-              visibleOnLoad: !narrow,
+              // 260px of map on a 325px screen leaves no panorama, so phones
+              // get a smaller one. It stays open everywhere: the map is how
+              // people find their way between 48 points, and with no close
+              // button there is no state in which it has gone missing.
+              size: narrow ? '170px' : tour.plan.widgetSize,
+              visibleOnLoad: true,
+              buttons: { close: false },
               position: 'bottom left',
               shape: 'square',
               // Keep the plan upright and rotate only the view cone. The
               // default spins the whole image, which turns the room labels
               // upside down.
               static: true,
-              minZoom: 30,
+              minZoom: narrow ? NARROW_MAP_ZOOM : 30,
               maxZoom: 200,
               // Low enough that the whole floor plan is visible at a glance,
-              // which is the point of having 48 points on a map.
-              defaultZoom: 75,
+              // which is the point of having 48 points on a map. The phone
+              // widget is about half the size, so at the desktop zoom it shows
+              // only the point you stand on — nothing to tap to go elsewhere.
+              defaultZoom: narrow ? NARROW_MAP_ZOOM : 75,
               spotStyle: {
-                size: 13,
+                size: narrow ? 11 : 13,
                 color: '#8a8a84',
-                hoverSize: 19,
+                hoverSize: narrow ? 15 : 19,
                 borderSize: 2,
                 borderColor: '#ffffff',
                 hoverColor: '#232427',
@@ -266,6 +323,7 @@ const tourData = { format, assetRevision: tourAssetRevision, startNodeId, nodes,
           ],
         });
 
+        widenMapTapTargets(viewer.getPlugin(MapPlugin));
       } catch (error) {
         console.error('[tour] failed to start', error);
         container.hidden = true;
@@ -366,9 +424,9 @@ const tourData = { format, assetRevision: tourAssetRevision, startNodeId, nodes,
     color: #031018;
     background: linear-gradient(120deg, var(--blue-deep), #8ed2f4 58%, var(--blue));
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 6px 22px rgba(47, 134, 191, 0.32);
-    font-size: clamp(0.68rem, 2vw, 0.76rem);
-    font-weight: 700;
-    letter-spacing: 0.14em;
+    font-size: clamp(0.86rem, 2.4vw, 0.95rem);
+    font-weight: 600;
+    letter-spacing: 0.05em;
   }
 
   .tour__head .eyebrow::before {
@@ -390,7 +448,7 @@ const tourData = { format, assetRevision: tourAssetRevision, startNodeId, nodes,
     font-size: clamp(2.15rem, 6.5vw, 5.2rem);
     font-weight: 700;
     line-height: 0.94;
-    letter-spacing: -0.055em;
+    letter-spacing: 0.02em;
     text-wrap: balance;
     text-shadow: 0 3px 22px rgba(0, 0, 0, 0.42);
   }
@@ -484,12 +542,30 @@ const tourData = { format, assetRevision: tourAssetRevision, startNodeId, nodes,
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 16px 45px rgba(0, 0, 0, 0.38);
     backdrop-filter: blur(18px) saturate(145%);
     -webkit-backdrop-filter: blur(18px) saturate(145%);
-    font-family: var(--font-mono);
-    font-size: clamp(0.72rem, 2.6vw, 0.85rem);
-    font-weight: 700;
+    font-family: var(--font-label);
+    font-size: clamp(0.95rem, 3.2vw, 1.08rem);
+    font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.05em;
     transition: transform 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+    /* `translate`/`scale` rather than `transform`, so the hover lift below
+       still applies on top of the hop. */
+    animation: tour-cta-hop 2.8s cubic-bezier(0.3, 0, 0.3, 1) 0.6s infinite;
+  }
+
+  /* Two hops with a squash on landing, then a rest. */
+  @keyframes tour-cta-hop {
+    0%, 50%, 100% { translate: 0 0; scale: 1 1; }
+    9% { translate: 0 0; scale: 1.04 0.95; }
+    19% { translate: 0 -14px; scale: 0.98 1.03; }
+    29% { translate: 0 0; scale: 1.04 0.96; }
+    36% { translate: 0 -5px; scale: 1 1; }
+    43% { translate: 0 0; scale: 1.01 0.99; }
+  }
+
+  .tour__poster:hover .tour__cta,
+  .tour__poster:focus-visible .tour__cta {
+    animation-play-state: paused;
   }
 
   .tour__cta svg {
@@ -509,8 +585,8 @@ const tourData = { format, assetRevision: tourAssetRevision, startNodeId, nodes,
   }
 
   .tour__cta small {
-    font-size: 0.7rem;
-    letter-spacing: 0.1em;
+    font-size: 0.85rem;
+    letter-spacing: 0.02em;
     color: #d7dade;
     text-transform: none;
   }
@@ -531,6 +607,9 @@ const tourData = { format, assetRevision: tourAssetRevision, startNodeId, nodes,
     .tour__cta,
     .tour__cta svg {
       transition: none;
+    }
+    .tour__cta {
+      animation: none;
     }
   }
 

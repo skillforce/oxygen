@@ -92,3 +92,35 @@ cd ~/src-oxygen && export PATH=~/bin:$PATH && git pull && pnpm build && rsync -a
 
 `nginx/nginx.conf` — то же самое для Docker-образа из `Dockerfile`, к шаред-хостингу
 отношения не имеет. nginx `.htaccess` игнорирует, так что файлы не конфликтуют.
+
+## Редиректы на хосте
+
+Проверено 2026-11-28: на проде `http://`, `www.` и `http://www.` отдают 200 вместо
+301, а `Cache-Control` из `.htaccess` не приходит. Статику на hoster.by отдаёт nginx
+в обход Apache, поэтому `.htaccess` не выполняется. Чинится в панели:
+
+- сайт → «Изменить» → включить перенаправление HTTP → HTTPS;
+- `www.oxygen-fitness.by` — алиас с редиректом на основной домен;
+- `oxygen-fitnes.by` сейчас отдаёт заглушку хостера: направить его корень на ту же папку
+  (тогда сработает редирект из `.htaccess`) или включить в панели редирект на
+  `https://oxygen-fitness.by`.
+
+Проверка: `curl -sI http://www.oxygen-fitness.by/` должен вернуть `301` и
+`Location: https://oxygen-fitness.by/`.
+
+## Аналитика и вебмастеры
+
+Коды задаются переменными при сборке, пустая переменная — тег не выводится:
+
+| Переменная | Что это |
+|---|---|
+| `PUBLIC_YANDEX_METRIKA_ID` | номер счётчика Яндекс.Метрики (только цифры) |
+| `PUBLIC_YANDEX_VERIFICATION` | `content` из мета-тега подтверждения в Яндекс.Вебмастере |
+| `PUBLIC_GOOGLE_SITE_VERIFICATION` | `content` из мета-тега подтверждения в Google Search Console |
+
+```
+PUBLIC_YANDEX_METRIKA_ID=12345678 PUBLIC_YANDEX_VERIFICATION=... PUBLIC_GOOGLE_SITE_VERIFICATION=... pnpm build
+```
+
+Для сборки на сервере их удобно положить в `.env` рядом с `package.json` (Astro читает его сам).
+После подтверждения прав — добавить `https://oxygen-fitness.by/sitemap.xml` в оба вебмастера.

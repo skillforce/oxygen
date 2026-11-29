@@ -35,12 +35,27 @@ export const site = {
   email: 'korennusha@mail.ru',
   emailHref: 'mailto:korennusha@mail.ru',
   legalName: 'Общество с ограниченной ответственностью «ФитПроЭксперт»',
+  // Building coordinates for ул. Чигринова 2А (OpenStreetMap).
+  geo: { latitude: 53.881592, longitude: 30.337725 },
+  mapHref: 'https://yandex.by/maps/?text=%D0%9C%D0%BE%D0%B3%D0%B8%D0%BB%D1%91%D0%B2%2C%20%D1%83%D0%BB.%20%D0%A7%D0%B8%D0%B3%D1%80%D0%B8%D0%BD%D0%BE%D0%B2%D0%B0%2C%202%D0%90',
+  // Zones shown in the gallery; feeds amenityFeature in the homepage JSON-LD.
+  amenities: [
+    'Зона свободных весов',
+    'Силовые тренажёры',
+    'Кардиозона',
+    'Функциональная зона',
+    'Зона бокса',
+    'Зал групповых занятий',
+    'Раздевалки со шкафчиками на кодовом замке',
+    'Лаунж-зона',
+    'Фитбар',
+  ],
   legalAddress: 'ул. Чигринова, 2а, 212002, г. Могилёв, Могилёвская область, Республика Беларусь',
 };
 
 export const navLinks = [
-  { href: '#programs', label: 'Программы' },
-  { href: '#gallery', label: 'Клуб' },
+  { href: '/#programs', label: 'Программы' },
+  { href: '/#gallery', label: 'Клуб' },
   { href: site.phoneHref, label: 'Записаться' },
 ];
 
@@ -201,8 +216,9 @@ export const priceGroups = [
   },
 ];
 
+// Root-relative so the links still land on the homepage sections from /tour/.
 export const footerClubLinks = [
-  { href: '#programs', label: 'Зоны и форматы' },
-  { href: '#gallery', label: 'Фото клуба' },
-  { href: '#join', label: 'Цены' },
+  { href: '/#programs', label: 'Зоны и форматы' },
+  { href: '/#gallery', label: 'Фото клуба' },
+  { href: '/#join', label: 'Цены' },
 ];

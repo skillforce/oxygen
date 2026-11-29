@@ -17,9 +17,13 @@ DirectoryIndex index.html
 
 <IfModule mod_headers.c>
   # Fingerprinted assets never change under the same name.
-  <LocationMatch "^/_astro/">
+  # (<LocationMatch> is not allowed in .htaccess and would turn every request
+  #  into a 500, so the path test goes through <If>.)
+  <If "%{REQUEST_URI} =~ m#^/_astro/#">
     Header set Cache-Control "public, max-age=31536000, immutable"
-  </LocationMatch>
+  </If>
+  # Only on HTTPS responses: browsers ignore HSTS over plain http anyway.
+  Header always set Strict-Transport-Security "max-age=31536000" "expr=%{HTTPS} == 'on'"
 </IfModule>
 
 <IfModule mod_expires.c>
